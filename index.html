@@ -2,145 +2,336 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- Ajout : le téléphone utilise sa largeur réelle au lieu de réduire la page entière. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Thomas Debris-Alazard</title>
     <link rel="stylesheet" type="text/css" href="style.css" media="screen">
     <style>
-    		body {
-            line-height: 1.6;
-        }
-        h2 {
-            font-size: 1.85em;
-            margin-bottom: 0.3em;
-    }
-    #content > *:not(h2) { 
-        margin-top: 0;
-    }
-        ul li {
-            margin-bottom: 0.75em;
-        }
-        .authors {
-            display: block;
-            margin-top: 0.2em;
-        }
-        .conference-title {
-            display: block;
-            font-style: italic;
-            margin-top: 0.2em;
-        }
-        ul ul {
-        font-size: 1em;
-        font-weight: normal;   
-        }
-</style>
+        /* Styles de la page d'origine. Le fichier partagé style.css reste inchangé. */
+        body { line-height: 1.6; }
+        h2 { font-size: 1.85em; margin-bottom: 0.3em; }
+        #content > *:not(h2) { margin-top: 0; }
+        ul li { margin-bottom: 0.75em; }
+        ul ul { font-size: 1em; font-weight: normal; }
 
+        /* Ajout : garder la colonne centrale de 730 px et les couleurs d'origine.
+           Le bandeau occupe toute la largeur, même quand la colonne se rétrécit. */
+        #wrap { width: 100%; }
+        #content, #top nav { font-family: Verdana, Calibri, Carlito, Arial, sans-serif; }
+        #content {
+            width: min(730px, 100% - 40px);
+            margin: 0 auto;
+            /* Le bandeau de 89 px et ces 11 px retrouvent le départ à 100 px du site initial. */
+            padding-top: 11px;
+            overflow-wrap: anywhere;
+        }
+        #content h2 { margin-top: 0; }
+        #content section + section { padding-top: 1.3rem; }
+
+        /* Ajout : le bandeau reste visible sur grand écran.
+           La marge des ancres laisse le titre de la rubrique sous le bandeau. */
+        #top {
+            position: sticky;
+            z-index: 1;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1em;
+            min-height: 89px;
+            height: auto;
+            padding: 14px 40px;
+            overflow: visible;
+        }
+        #top h2 { position: static; float: none; flex-shrink: 0; padding: 0; margin: 0; line-height: 1.25; }
+        #top h2 a:hover { color: inherit; text-decoration: underline; }
+        #content section { scroll-margin-top: 94px; }
+        a:focus-visible { outline: 2px solid #233b8b; outline-offset: 2px; }
+
+        /* Ajout : le menu et les profils héritent de la taille de texte de style.css.
+           Le point qui précède le premier lien de chaque ligne reste hors champ. */
+        .link-row {
+            --gap: 1.65em;
+            display: flex;
+            flex-wrap: wrap;
+            column-gap: var(--gap);
+            overflow: hidden;
+            padding: 4px;
+            margin: -4px;
+        }
+        .link-row a { position: relative; white-space: nowrap; }
+        .link-row a::before {
+            content: "·";
+            position: absolute;
+            right: 100%;
+            width: var(--gap);
+            text-align: center;
+            color: #515156;
+            pointer-events: none;
+        }
+
+        /* Présentation : le titre et les paragraphes gardent les marges, la taille et
+           l’interligne du site initial. Les coordonnées héritent aussi du corps de texte. */
+        /* Ajout : coordonnées à droite des images et liens professionnels en dessous. */
+        .about-details {
+            display: grid;
+            /* Les images occupent 430 px sur grand écran. Si la colonne se resserre,
+               réserver au moins 244 px aux coordonnées et 26 px à l’espace entre les deux. */
+            grid-template-columns: min(430px, 100% - 270px) minmax(0, 1fr);
+            gap: 12px 26px;
+            margin-top: 1rem;
+        }
+        /* Ajout : garder le portrait à sa taille précédente. Les 304 px restants
+           après le portrait et la marge donnent au Cézanne un format paysage. */
+        .pictures {
+            display: grid;
+            grid-template-columns: 114px minmax(0, 1fr);
+            align-items: start;
+            gap: 12px;
+        }
+        .pictures figure { margin: 0; min-width: 0; }
+        .pictures img { display: block; width: 100%; height: auto; }
+        /* Cadrage du tableau à l’affichage uniquement. Garder la branche au-dessus
+           de la montagne, sans étirer la toile ni modifier le fichier original. */
+        .pictures figure img {
+            height: 168px;
+            object-fit: cover;
+            object-position: center 8%;
+        }
+        .pictures figcaption {
+            text-align: center;
+            /* Équilibrer la légende si elle tient sur deux lignes. */
+            text-wrap: balance;
+            font-size: 0.9em;
+            font-style: italic;
+            line-height: 1.35;
+            color: #515156;
+            margin-top: 0.3rem;
+        }
+        .about-details .link-row { grid-column: 1 / -1; --gap: 1.8em; }
+        .about-details blockquote {
+            grid-area: 1 / 2;
+            align-self: start;
+            display: flex;
+            align-items: center;
+            box-sizing: border-box;
+            margin: 0;
+            min-height: 168px;
+            padding: 16px 19px;
+        }
+        .about-details address a { display: inline-block; margin-top: 0.75rem; }
+
+        /* Ajout : les sous-titres distinguent les activités et les années.
+           Les auteurs et les lieux restent au second plan. */
+        #content h3 {
+            /* Même corps que les listes dans la feuille de style d’origine. */
+            font-size: 1.2em;
+            color: #303035;
+            margin: 0.85rem 0 0.2rem;
+        }
+        #content h2 + h3 { margin-top: 0; }
+        .authors, .conference-title {
+            display: block;
+            margin-top: 0.2em;
+            font-size: 0.94em;
+            line-height: 1.45;
+            color: #45454a;
+        }
+        .conference-title { font-style: italic; }
+        #scientific-activities li { margin-bottom: 0.35em; }
+
+        /* Ajout : éviter de cumuler les blancs des deux listes imbriquées de cours. */
+        #teaching ul li:last-child { margin-bottom: 0; }
+        #teaching ul ul { padding-bottom: 0; }
+
+        /* Ajout : si le nom et le menu doivent passer sur deux lignes,
+           le bandeau défile avec le texte et ne cache plus les ancres. */
+        @media (max-width: 1040px), (max-height: 520px) {
+            #top {
+                position: static;
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 16px max(20px, (100% - 730px) / 2) 9px;
+                gap: 9px;
+            }
+            #content section { scroll-margin-top: 8px; }
+            #content { padding-top: 0; }
+        }
+
+        /* Ajout : sur mobile les coordonnées suivent les liens, comme sur la maquette. */
+        @media (max-width: 700px) {
+            #top h2 { font-size: clamp(1.15rem, 5.8vw, 1.42rem); letter-spacing: 0.06em; }
+            /* Espacer les lignes de liens au toucher sans grossir les caractères. */
+            .link-row, .about-details .link-row { --gap: 1.45em; line-height: 2; }
+            .about-details { display: flex; flex-direction: column; gap: 15px; }
+            /* Sur téléphone, les deux images se réduisent ensemble dans le même rapport
+               de largeurs (114 à 304). Les coordonnées restent alignées sur leurs bords. */
+            .pictures { grid-template-columns: 3fr 8fr; gap: 10px; max-width: 440px; }
+            .pictures figure img { height: auto; aspect-ratio: 304 / 168; }
+            .about-details blockquote { width: 100%; max-width: 440px; min-height: 143px; }
+        }
+        /* Ajout : réduire uniquement les marges sur les téléphones les plus étroits. */
+        @media (max-width: 365px) {
+            #top { padding-inline: 14px; }
+            #content { width: calc(100% - 28px); }
+            .link-row, .about-details .link-row { --gap: 1.12em; }
+        }
     </style>
 </head>
-<body onload="displayAll()">
+<!-- Correction : aucun script ne définit displayAll(). La page fonctionne sans JavaScript. -->
+<body>
     <div id="wrap">
         <header id="top">
-            <h2>Thomas Debris-Alazard</h2>
+            <!-- Ajout : le nom ramène à la présentation. Le menu utilise les identifiants existants. -->
+            <h2><a href="#about">Thomas Debris-Alazard</a></h2>
+            <nav class="link-row" aria-label="Main">
+                <a href="#teaching">Teaching</a>
+                <a href="#phd-students">PhD Students</a>
+                <a href="#scientific-activities">Scientific Activities</a>
+                <a href="#publications">Publications</a>
+                <a href="#preprints">Preprints</a>
+            </nav>
         </header>
 
-        <main id="content" style="font-family:Verdana,Calibri;">
+        <main id="content">
             <section id="about">
                 <h2>About</h2>
-                <p>I am a research scientist (chargé de recherche) at <a href="https://www.inria.fr/fr">Inria</a> in the <a href="https://www.inria.fr/fr/surycat">Surycat</a> project-team and part-time assistant professor at École Polytechnique. My main research interests are code- and lattice-based cryptography.</p>
-                <div>
-                    <img class="profile-pic" src="photo.jpeg" alt="Profile Picture">
-                    <img src="cezanne.jpg" alt="Montagne Sainte-Victoire by Paul Cézanne" height="130" style="width:280px;">
-                    <p>"Montagne Sainte-Victoire, Paul Cézanne."</p>
+                <!-- Ajout : présentation de la maquette et lien officiel du projet ERC. -->
+                <p>I am a research scientist (chargé de recherche) in the <a href="https://www.inria.fr/fr/surycat">Surycat</a> team at <a href="https://www.inria.fr/fr">Inria</a> and a part-time assistant professor at École Polytechnique.</p>
+                <p>I work on post-quantum cryptography, with a focus on codes and Euclidean lattices. I lead <a href="https://cordis.europa.eu/project/id/101219089">IQ-SCALe</a>, an ERC Starting Grant project.</p>
+
+                <!-- Ajout : les deux images conservent leurs noms et leurs dimensions intrinsèques.
+                     La légende est rattachée uniquement au tableau. -->
+                <div class="about-details">
+                    <div class="pictures">
+                        <img class="profile-pic" src="photo.jpeg" width="1332" height="1961" alt="Thomas Debris-Alazard">
+                        <figure>
+                            <img src="cezanne.jpg" width="873" height="631" alt="Montagne Sainte-Victoire by Paul Cézanne">
+                            <figcaption>Paul Cézanne, Montagne Sainte-Victoire</figcaption>
+                        </figure>
+                    </div>
+
+                    <!-- Ajout : profils regroupés, lien DBLP pérenne et identifiant ORCID.
+                         Pour actualiser le CV, remplacer Debris_CV.pdf dans ce dossier. -->
+                    <div class="link-row">
+                        <a href="Debris_CV.pdf">CV (PDF)</a>
+                        <a href="https://scholar.google.com/citations?user=jWWLx-kAAAAJ&amp;hl=en">Google Scholar</a>
+                        <a href="https://dblp.org/pid/194/2988.html">DBLP</a>
+                        <a href="https://orcid.org/0000-0001-8864-0245">ORCID</a>
+                    </div>
+
+                    <!-- Adaptation : même encadré gris, placé après les profils sur téléphone. -->
+                    <blockquote>
+                        <address>
+                            <strong>École Polytechnique</strong><br>
+                            91128 Palaiseau Cedex, France<br>
+                            Office 2047<br>
+                            <a href="mailto:thomas.debris@inria.fr">thomas.debris@inria.fr</a>
+                        </address>
+                    </blockquote>
                 </div>
-                <div>
-                    <a href="Debris_CV.pdf">Resume (PDF)</a><br>
-                    <a href="https://scholar.google.com/citations?user=jWWLx-kAAAAJ&hl=en">Google Scholar Profile</a><br>
-                    <a href="https://dblp.org/pers/hd/d/Debris=Alazard:Thomas">DBLP</a>
-                </div>
-                <blockquote>
-                    <address>
-                        <strong>Address:</strong><br>
-                        École Polytechnique<br>
-                        91128 PALAISEAU CEDEX<br>
-                        Office 2047<br>
-                        <strong>E-mail:</strong> <a href="mailto:thomas.debris@inria.fr">thomas.debris@inria.fr</a>
-                    </address>
-                </blockquote>
             </section>
 
             <section id="teaching">
                 <h2>Teaching</h2>
+                <!-- Ajout : les PDF de cours, les diapositives et la page Wave déjà en ligne
+                     utilisent leur adresse complète, pour fonctionner aussi depuis le dossier local. -->
                 <ul>
                     <li>Code-based Cryptography (<a href="https://arxiv.org/pdf/2304.03541.pdf">lecture notes</a>, work in progress) <br>
                         <ul style="font-size: 0.9em;">
-                            <li><a href="lecture1.pdf">An intractable problem related to codes, decoding</a></li>
-                            <li><a href="lecture2.pdf">Random codes</a></li>
-                            <li><a href="lecture3.pdf">Information set decoding algorithms</a></li>
+                            <li><a href="https://tdalazard.io/lecture1.pdf">An intractable problem related to codes, decoding</a></li>
+                            <li><a href="https://tdalazard.io/lecture2.pdf">Random codes</a></li>
+                            <li><a href="https://tdalazard.io/lecture3.pdf">Information set decoding algorithms</a></li>
                         </ul>
                     </li>
-                    <li><a href="quantum.html">Introduction to quantum computer science and applications</a> (INF587, École Polytechnique)</li>
-                    <li><a href="infoTheory.html">Introduction to information theory</a> (CSC_51063_EP, École Polytechnique)</li>
-                    <li><a href="quantumAdv.html">Advanced topics in quantum information and computing</a> (CSC_51002_EP, École Polytechnique)</li>
+                </ul>
+                <!-- Ajout : millésime des trois cours de l’X, également indiqué sur leurs pages.
+                     Le catalogue 2026–2027 donne CSC_52001_EP pour le cours avancé. -->
+                <h3>École Polytechnique · 2026–2027</h3>
+                <ul>
+                    <li><a href="quantum.html">Introduction to quantum computer science and applications</a> (INF587, MDC_51002_EP)</li>
+                    <li><a href="infoTheory.html">Introduction to information theory</a> (INF563, CSC_51063_EP)</li>
+                    <li><a href="quantumAdv.html">Advanced topics in quantum information and computing</a> (CSC_52001_EP)</li>
                 </ul>
             </section>
 
             <section id="phd-students">
                 <h2>PhD Students</h2>
+                <!-- Les dates renvoient à la notice de thèse ou au manuscrit sur HAL.
+                     Les noms de Maxence et Maxime renvoient à leurs pages personnelles. -->
                 <ul>
-                    <li><a href = https://mjauberty.github.io>Maxence Jauberty</a> (2026 -) </li>
-                    <li>Elina Roussel (2026 -) co-advised with Daniel Augot</li>
-                    <li>Pierre Loisel (2023 -), co-advised with <a href="http://www.lix.polytechnique.fr/Labo/Alain.Couvreur/">Alain Couvreur</a></li>
-                    <li><a href="http://www.lix.polytechnique.fr/Labo/Maxime.BOMBAR/">Maxime Bombar</a> (2020 - 2023), defended on December 15, 2023, co-advised with <a href="http://www.lix.polytechnique.fr/Labo/Alain.Couvreur/">Alain Couvreur</a></li>
+                    <li>
+                        <a href="https://mjauberty.github.io/">Maxence Jauberty</a> (<a href="https://theses.fr/s440791" aria-label="2026–, PhD record for Maxence Jauberty">2026–</a>)
+                    </li>
+                    <li>
+                        Élina Roussel (<a href="https://theses.fr/s443094" aria-label="2026–, PhD record for Élina Roussel">2026–</a>), co-advised with Daniel Augot
+                    </li>
+                    <li>
+                        Pierre Loisel (<a href="https://theses.fr/s387388" aria-label="2023–, PhD record for Pierre Loisel">2023–</a>), co-advised with <a href="https://www.lix.polytechnique.fr/Labo/Alain.Couvreur/">Alain Couvreur</a>
+                    </li>
+                    <li>
+                        <a href="https://maximebombar.fr/">Maxime Bombar</a> (<a href="https://theses.hal.science/tel-04386153" aria-label="2020–2023, PhD thesis by Maxime Bombar">2020–2023</a>), co-advised with <a href="https://www.lix.polytechnique.fr/Labo/Alain.Couvreur/">Alain Couvreur</a>, defended on December 15, 2023
+                    </li>
                 </ul>
             </section>
 
             <section id="scientific-activities">
                 <h2>Scientific Activities</h2>
-                    <ul>
-                        <li>
-                            <strong>
-                                Principal Investigator:
-                            </strong><br>
-                                &nbsp;&nbsp;&bull; <strong>ERC-StG</strong> <em> IQ-SCALe </em> (Ironclad Quantum Security of Code- And Lattice-based cryptography): 2026–2031<br>
-                                &nbsp;&nbsp;&bull; <strong> ANR JCJC </strong> <em> COLA </em> (COde- and LAttice-based cryptography): 2021–2025
-                        </li>
-                        <li>
-                            <strong>
-                            Program Committee Member:
-                            </strong>
-                            <a href="https://eurocrypt.iacr.org/2025/callforpapers.php">Eurocrypt 2025</a>,
-                            <a href="https://pkc.iacr.org/2025/callforpapers.php">PKC 2025</a>,
-                            <a href="https://sacworkshop.org/SAC25/cfp-detailed.html">SAC 2025</a>,
-                            <a href="https://crypto.iacr.org/2025/callforpapers.php">CRYPTO 2025</a>, 
-                            <a href="https://pqcrypto2026.irisa.fr">PQCrypto 2026</a>,
-                            <a href="https://asiacrypt.iacr.org/2026/callforpapers.php">Asiacrypt 2026</a>,
-                            <a href="https://eurocrypt.iacr.org/2027/callforpapers.php">Eurocrypt 2027</a>,
-                            <a href="https://pqcrypto2027.ca/papersubmission.php">PQCypto 2027</a>
-                        </li>
-                        <li>
-                            <strong>
-                                Editorial Board Member:
-                            </strong>
-                            <a href="https://link.springer.com/journal/10623">Designs, Codes and Cryptography</a>
-                        </li>
-                        <li>
-                            <strong>
-                                Coordinator
-                            </strong> of the candidate scheme
-                            <a href="wave.html">Wave</a> for
-                            <a href="https://csrc.nist.gov/Projects/pqc-dig-sig/standardization">NIST Post-Quantum standardization</a>
-                            (some <a href="wave.pdf">slides</a>)
-                        </li>
-                    </ul>
+
+                <!-- Ajout : financements séparés des autres responsabilités.
+                     Les dates et les liens des projets reprennent les fiches CORDIS et ANR. -->
+                <h3>Research grants</h3>
+                <ul>
+                    <li>
+                        <strong>ERC Starting Grant</strong> (2026–2030), Principal Investigator<br>
+                        <a href="https://cordis.europa.eu/project/id/101219089">IQ-SCALe</a> — Ironclad Quantum Security of Code- and Lattice-based Cryptography
+                    </li>
+                    <li>
+                        <strong>ANR JCJC</strong> (2021–2025), Principal Investigator<br>
+                        <a href="https://anr.fr/Projet-ANR-21-CE39-0011">COLA</a> — An interface between COde and LAttice-based cryptography
+                    </li>
+                </ul>
+
+                <!-- Ajout : les responsabilités éditoriales et la coordination de Wave sont réunies ici. -->
+                <h3>Editorial and coordination roles</h3>
+                <ul>
+                    <li>Editorial board member of <a href="https://link.springer.com/journal/10623">Designs, Codes and Cryptography</a> (since 2025).</li>
+                    <li>Coordinator of the <a href="https://tdalazard.io/wave.html">Wave</a> submission to the
+                        <a href="https://csrc.nist.gov/Projects/pqc-dig-sig/standardization">NIST Post-Quantum Cryptography Standardization</a> process
+                        (<a href="https://tdalazard.io/wave.pdf">slides</a>).
+                    </li>
+                </ul>
+
+                <!-- Ajout : une ligne par année, de la plus récente à la plus ancienne.
+                     La graphie de PQCrypto 2027 a été corrigée. -->
+                <h3>Program committees</h3>
+                <ul>
+                    <li>2027 &nbsp; <a href="https://eurocrypt.iacr.org/2027/callforpapers.php">Eurocrypt</a>,
+                        <a href="https://pqcrypto2027.ca/papersubmission.php">PQCrypto</a></li>
+                    <li>2026 &nbsp; <a href="https://pqcrypto2026.irisa.fr">PQCrypto</a>,
+                        <a href="https://asiacrypt.iacr.org/2026/callforpapers.php">Asiacrypt</a></li>
+                    <li>2025 &nbsp; <a href="https://eurocrypt.iacr.org/2025/callforpapers.php">Eurocrypt</a>,
+                        <a href="https://pkc.iacr.org/2025/callforpapers.php">PKC</a>,
+                        <a href="https://sacworkshop.org/SAC25/cfp-detailed.html">SAC</a>,
+                        <a href="https://crypto.iacr.org/2025/callforpapers.php">Crypto</a></li>
+                </ul>
             </section>
+
             <section id="publications">
                 <h2>Publications</h2>
+                <!-- Ajout : un sous-titre et une liste par année. Pour un nouvel article,
+                     recopier un bloc <li> sous l'année appropriée en conservant les deux classes.
+                     Les titres et acronymes ont été relus et les liens du CV conservés. -->
+                <!-- 2026 -->
+                <h3>2026</h3>
                 <ul>
                     <li>
                         <a href="https://eprint.iacr.org/2025/1878">MIRANDA: short signatures from a leakage-free full-domain-hash scheme</a>
-                        <span class="authors">Alain Couvreur, Thomas Debris-Alazard, Philippe Gaborit, and Adrien Vincotte</span>
+                        <span class="authors">Alain Couvreur, Thomas Debris-Alazard, Philippe Gaborit, and Adrien Vinçotte</span>
                         <span class="conference-title">Asiacrypt 2026</span>
                     </li>
                     <li>
-                        <a href="https://eprint.iacr.org/2025/2151">Hardness of problems with hints in code-Based cryptography and applications to traitor tracing</a>
+                        <a href="https://eprint.iacr.org/2025/2151">Hardness of problems with hints in code-based cryptography and applications to traitor tracing</a>
                         <span class="authors">Thomas Debris-Alazard, Victor Dyseryn and Duong Hieu Phan</span>
                         <span class="conference-title">Asiacrypt 2026</span>
                     </li>
@@ -149,97 +340,148 @@
                         <span class="authors">Thomas Debris-Alazard, Philippe Gaborit, Romaric Neveu and Olivier Ruatta</span>
                         <span class="conference-title">Eurocrypt 2026</span>
                     </li>
+                </ul>
+
+                <!-- 2025 -->
+                <h3>2025</h3>
+                <ul>
                     <li>
                         <a href="https://eprint.iacr.org/2022/1744">Worst and average case hardness of decoding via smoothing bounds</a>
                         <span class="authors">Thomas Debris-Alazard and Nicolas Resch</span>
                         <span class="conference-title">PKC 2025</span>
                     </li>
+                </ul>
+
+                <!-- 2024 -->
+                <h3>2024</h3>
+                <ul>
                     <li>
-                        <a href="https://arxiv.org/abs/2405.07666">New solutions to delsarte's dual linear programs</a>
+                        <a href="https://arxiv.org/abs/2405.07666">New solutions to Delsarte's dual linear programs</a>
                         <span class="authors">André Chailloux and Thomas Debris-Alazard</span>
-                        <span class="conference-title">IEEE IT 2024</span>
+                        <span class="conference-title">IEEE Transactions on Information Theory 2024</span>
                     </li>
                     <li>
-                        <a href="https://eprint.iacr.org/2024/1134">Exploiting signature leakages: breaking enhanced pqsigRM</a>
+                        <a href="https://eprint.iacr.org/2024/1134">Exploiting signature leakages: breaking Enhanced pqsigRM</a>
                         <span class="authors">Thomas Debris-Alazard, Pierre Loisel, and Valentin Vasseur</span>
-                        <span class="conference-title">Isit 2024</span>
+                        <span class="conference-title">ISIT 2024</span>
                     </li>
                     <li>
                         <a href="https://eprint.iacr.org/2024/030">Quantum oblivious LWE sampling and insecurity of standard model lattice-based SNARKs</a>
                         <span class="authors">Thomas Debris-Alazard, Pouria Fallahpour, and Damien Stehlé</span>
-                        <span class="conference-title">STOC 2024 ; <a href="STOC.pdf"> [Slides] </a></span>
+                        <span class="conference-title">STOC 2024 · <a href="https://tdalazard.io/STOC.pdf">[Slides]</a></span>
                     </li>
                     <li>
-                        <a href = "https://eprint.iacr.org/2023/1852">Reduction from sparse LPN to LPN, cual attack 3.0</a>
+                        <!-- Correction du titre : Dual Attack 3.0. -->
+                        <a href="https://eprint.iacr.org/2023/1852">Reduction from sparse LPN to LPN, Dual Attack 3.0</a>
                         <span class="authors">Kevin Carrier, Thomas Debris-Alazard, Charles Meyer-Hilfiger and Jean-Pierre Tillich</span>
                         <span class="conference-title">Eurocrypt 2024</span>
                     </li>
+                </ul>
+
+                <!-- 2023 -->
+                <h3>2023</h3>
+                <ul>
                     <li>
-                        <a href = "https://eprint.iacr.org/2021/752">Quantum reduction of finding short code vectors to the decoding problem</a>
+                        <a href="https://eprint.iacr.org/2021/752">Quantum reduction of finding short code vectors to the decoding problem</a>
                         <span class="authors">Thomas Debris-Alazard, Maxime Remaud and Jean-Pierre Tillich</span>
-                        <span class="conference-title">IEEE IT 2023</span>
+                        <span class="conference-title">IEEE Transactions on Information Theory 2023</span>
                     </li>
                     <li>
-                        <a href = "https://eprint.iacr.org/2022/1751">On the pseudorandomness of the decoding problem via the oracle comparison problem</a>
+                        <a href="https://eprint.iacr.org/2022/1751">On the pseudorandomness of the decoding problem via the oracle comparison problem</a>
                         <span class="authors">Maxime Bombar, Alain Couvreur and Thomas Debris-Alazard</span>
                         <span class="conference-title">Asiacrypt 2023</span>
                     </li>
                     <li>
-                        <a href = "https://eprint.iacr.org/2022/615">Smoothing codes and lattices: systematic study and new bounds</a>
+                        <a href="https://eprint.iacr.org/2022/615">Smoothing codes and lattices: systematic study and new bounds</a>
                         <span class="authors">Thomas Debris-Alazard, Léo Ducas, Nicolas Resch and Jean-Pierre Tillich</span>
-                        <span class="conference-title">IEEE IT 2023</span>
+                        <span class="conference-title">IEEE Transactions on Information Theory 2023</span>
                     </li>
+                </ul>
+
+                <!-- 2022 -->
+                <h3>2022</h3>
+                <ul>
                     <li>
-                        <a href = "https://eprint.iacr.org/2022/1000">Statistical decoding 2.0: eeducing decoding to LPN</a>
+                        <!-- Correction du titre : reducing decoding to LPN. -->
+                        <a href="https://eprint.iacr.org/2022/1000">Statistical decoding 2.0: reducing decoding to LPN</a>
                         <span class="authors">Kevin Carrier, Thomas Debris-Alazard, Charles Meyer-Hilfiger and Jean-Pierre Tillich</span>
                         <span class="conference-title">Asiacrypt 2022</span>
                     </li>
                     <li>
-                        <a href = "https://eprint.iacr.org/2022/269">On codes and learning with errors over function fields</a>
+                        <a href="https://eprint.iacr.org/2022/269">On codes and learning with errors over function fields</a>
                         <span class="authors">Maxime Bombar, Alain Couvreur and Thomas Debris-Alazard</span>
                         <span class="conference-title">Crypto 2022</span>
                     </li>
                     <li>
-                        <a href = "https://eprint.iacr.org/2020/869">An algorithmic reduction theory for binary codes: LLL and more</a>
-                        <span class="authors">Thomas Debris-Alazard, Léo Ducas and Wessel P.J. van Woerden </span>
-                        <span class="conference-title">IEEE IT 2022 ; <a href="slidesLLL.pdf"> [Slides] </a> </span>
+                        <a href="https://eprint.iacr.org/2020/869">An algorithmic reduction theory for binary codes: LLL and more</a>
+                        <span class="authors">Thomas Debris-Alazard, Léo Ducas and Wessel P.J. van Woerden</span>
+                        <span class="conference-title">IEEE Transactions on Information Theory 2022 · <a href="https://tdalazard.io/slidesLLL.pdf">[Slides]</a></span>
                     </li>
+                </ul>
+
+                <!-- 2021 -->
+                <h3>2021</h3>
+                <ul>
                     <li>
-                        <a href = "https://eprint.iacr.org/2021/552">Classical and quantum algorithms for generic syndrome decoding problems and applications to the Lee metric</a>
+                        <a href="https://eprint.iacr.org/2021/552">Classical and quantum algorithms for generic syndrome decoding problems and applications to the Lee metric</a>
                         <span class="authors">André Chailloux, Thomas Debris-Alazard and Simona Etinski</span>
                         <span class="conference-title">PQCrypto 2021</span>
                     </li>
+                </ul>
+
+                <!-- 2020 -->
+                <h3>2020</h3>
+                <ul>
                     <li>
-                        <a href = "https://eprint.iacr.org/2021/552"><a href = "https://eprint.iacr.org/2020/006">Tight and optimal reductions for signatures based on average trapdoor preimage sampleable functions and applications to code-based signatures</a>
+                        <!-- Correction : un seul lien pour le titre de PKC 2020. -->
+                        <a href="https://eprint.iacr.org/2020/006">Tight and optimal reductions for signatures based on average trapdoor preimage sampleable functions and applications to code-based signatures</a>
                         <span class="authors">André Chailloux and Thomas Debris-Alazard</span>
-                        <span class="conference-title">PKC 2020 ; <a href="slidesPKC.pdf"> [Slides] </a> </span>
+                        <span class="conference-title">PKC 2020 · <a href="https://tdalazard.io/slidesPKC.pdf">[Slides]</a></span>
                     </li>
+                </ul>
+
+                <!-- 2019 -->
+                <h3>2019</h3>
+                <ul>
                     <li>
-                        <a href = "https://eprint.iacr.org/2018/996">Wave: a new family of trapdoor one-way preimage sampleable functions based on codes</a>
+                        <a href="https://eprint.iacr.org/2018/996">Wave: a new family of trapdoor one-way preimage sampleable functions based on codes</a>
                         <span class="authors">Thomas Debris-Alazard, Nicolas Sendrier and Jean-Pierre Tillich</span>
-                        <span class="conference-title">Asiacrypt 2019 (<strong>Best Paper Award</strong>) ; <a href="slidesWave.pdf"> [Slides]</a></span>
+                        <span class="conference-title">Asiacrypt 2019 (<strong>Best Paper Award</strong>) · <a href="https://tdalazard.io/slidesWave.pdf">[Slides]</a></span>
                     </li>
                     <li>
-                        <a href = "https://eprint.iacr.org/2019/304">Ternary syndrome decoding with large weights</a>
+                        <a href="https://eprint.iacr.org/2019/304">Ternary syndrome decoding with large weights</a>
                         <span class="authors">Rémi Bricout, André Chailloux, Thomas Debris-Alazard and Matthieu Lequesne</span>
                         <span class="conference-title">SAC 2019</span>
                     </li>
+                </ul>
+
+                <!-- 2018 -->
+                <h3>2018</h3>
+                <ul>
                     <li>
-                        <a href = "https://eprint.iacr.org/2018/339">Two attacks on rank metric code-based schemes: Ranksign and an identity-based-encryption scheme</a>
+                        <a href="https://eprint.iacr.org/2018/339">Two attacks on rank metric code-based schemes: Ranksign and an identity-based-encryption scheme</a>
                         <span class="authors">Thomas Debris-Alazard and Jean-Pierre Tillich</span>
-                        <span class="conference-title">Asiacrypt 2018 ; <a href="slidesRankSign.pdf"> [Slides]</a></span>
+                        <span class="conference-title">Asiacrypt 2018 · <a href="https://tdalazard.io/slidesRankSign.pdf">[Slides]</a></span>
                     </li>
+                </ul>
+
+                <!-- 2017 -->
+                <h3>2017</h3>
+                <ul>
                     <li>
-                        <a href = "https://arxiv.org/abs/1701.07416">Statistical decoding</a>
+                        <a href="https://arxiv.org/abs/1701.07416">Statistical decoding</a>
                         <span class="authors">Thomas Debris-Alazard and Jean-Pierre Tillich</span>
-                        <span class="conference-title">Isit 2017 ; <a href="slidesDecoStat.pdf"> [Slides]</a></span>
+                        <span class="conference-title">ISIT 2017 · <a href="https://tdalazard.io/slidesDecoStat.pdf">[Slides]</a></span>
                     </li>
-                    <!-- Additional publication entries here -->
                 </ul>
             </section>
 
             <section id="preprints">
                 <h2>Preprints</h2>
+                <!-- Ajout : même classement et mêmes styles que pour les publications.
+                     Pour une nouvelle année, ajouter un titre <h3> et une liste <ul>. -->
+                <!-- 2026 -->
+                <h3>2026</h3>
                 <ul>
                     <li>
                         <a href="https://eprint.iacr.org/2026/3518">When Delsarte meets Regev: a quantum algorithm for sampling dual points from homogeneous spaces</a>
@@ -247,7 +489,8 @@
                         <span class="conference-title">eprint.iacr.org 2026</span>
                     </li>
                     <li>
-                        <a href="https://eprint.iacr.org/2026/3169">Worst-to-average case hardness of sparse--LPN via biased Fourier analysis</a>
+                        <!-- Correction du trait d’union dans sparse-LPN. -->
+                        <a href="https://eprint.iacr.org/2026/3169">Worst-to-average case hardness of sparse-LPN via biased Fourier analysis</a>
                         <span class="authors">Maxime Bombar, Thomas Debris-Alazard and Pierre Loisel</span>
                         <span class="conference-title">eprint.iacr.org 2026</span>
                     </li>
@@ -256,35 +499,54 @@
                         <span class="authors">Kévin Carrier, Sana Challi, and Thomas Debris-Alazard</span>
                         <span class="conference-title">eprint.iacr.org 2026</span>
                     </li>
+                </ul>
+
+                <!-- 2021 -->
+                <h3>2021</h3>
+                <ul>
                     <li>
                         <a href="https://eprint.iacr.org/2021/1432">Wavelet: code-based postquantum signatures with fast verification on microcontrollers</a>
                         <span class="authors">Gustavo Banegas, Thomas Debris-Alazard, Milena Nedeljković, and Benjamin Smith</span>
                         <span class="conference-title">eprint.iacr.org 2021</span>
                     </li>
+                </ul>
+
+                <!-- 2020 -->
+                <h3>2020</h3>
+                <ul>
                     <li>
                         <a href="https://arxiv.org/abs/2011.04611">On the hardness of code equivalence problems in rank metric</a>
                         <span class="authors">Alain Couvreur, Thomas Debris-Alazard and Philippe Gaborit</span>
                         <span class="conference-title">arXiv 2020</span>
                     </li>
+                </ul>
+
+                <!-- 2019 -->
+                <h3>2019</h3>
+                <ul>
                     <li>
-                        <a href = "https://eprint.iacr.org/2019/548">About wave implementation and its leakage immunity</a>
+                        <a href="https://eprint.iacr.org/2019/548">About Wave implementation and its leakage immunity</a>
                         <span class="authors">Thomas Debris-Alazard, Nicolas Sendrier and Jean-Pierre Tillich</span>
                         <span class="conference-title">eprint.iacr.org 2019</span>
                     </li>
+                </ul>
+
+                <!-- 2017 -->
+                <h3>2017</h3>
+                <ul>
                     <li>
-                        <a href = "https://arxiv.org/abs/1706.08065">The problem with the SURF scheme</a>
+                        <a href="https://arxiv.org/abs/1706.08065">The problem with the SURF scheme</a>
                         <span class="authors">Thomas Debris-Alazard, Nicolas Sendrier and Jean-Pierre Tillich</span>
                         <span class="conference-title">arXiv 2017</span>
                     </li>
                 </ul>
             </section>
 
-            
-
             <section id="manuscript">
                 <h2>Manuscript</h2>
                 <ul>
-                    <li><a href="https://tel.archives-ouvertes.fr/tel-02424234v1">PhD</a> (in French), defended on December 17, 2019</li>
+                    <!-- Mise à jour : lien direct vers la même version du manuscrit sur HAL. -->
+                    <li><a href="https://theses.hal.science/tel-02424234v1">PhD</a> (in French), defended on December 17, 2019</li>
                 </ul>
             </section>
         </main>
